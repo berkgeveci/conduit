@@ -31,7 +31,7 @@ using namespace conduit;
 // conduit::blueprint::mesh::verify
 //---------------------------------------------------------------------------//
 // doc str
-const char *PyBlueprint_mesh_verify_doc_str =
+static const char *PyBlueprint_mesh_verify_doc_str =
 "verify(node, info, protocol)\n"
 "\n"
 "Returns True if passed node conforms to the mesh blueprint.\n"
@@ -117,7 +117,7 @@ PyBlueprint_mesh_verify(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc str
-const char *PyBlueprint_mesh_generate_index_doc_str =
+static const char *PyBlueprint_mesh_generate_index_doc_str =
 "generate_index(mesh, ref_path, num_domains, dest)\n"
 "\n"
 "Assumes mesh::verify() is True\n"
@@ -202,7 +202,7 @@ PyBlueprint_mesh_generate_index(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc str
-const char *PyBlueprint_mesh_convert_doc_str =
+static const char *PyBlueprint_mesh_convert_doc_str =
 "convert(mesh, options, output)\n"
 "\n"
 "Assumes mesh::verify() is True\n"
@@ -318,7 +318,7 @@ PyBlueprint_mesh_convert(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc str
-const char *PyBlueprint_mesh_remove_doc_str =
+static const char *PyBlueprint_mesh_remove_doc_str =
 "remove(options, mesh)\n"
 "\n"
 "Assumes mesh::verify() is True\n"
@@ -398,7 +398,7 @@ PyBlueprint_mesh_remove(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc str
-const char *PyBlueprint_mesh_rename_doc_str =
+static const char *PyBlueprint_mesh_rename_doc_str =
 "rename(options, mesh)\n"
 "\n"
 "Assumes mesh::verify() is True\n"
@@ -479,7 +479,7 @@ PyBlueprint_mesh_rename(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc str
-const char *PyBlueprint_mesh_partition_doc_str =
+static const char *PyBlueprint_mesh_partition_doc_str =
 "partition(mesh, options, output)\n"
 "\n"
 "Assumes mesh::verify() is True\n"
@@ -568,7 +568,7 @@ PyBlueprint_mesh_partition(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc str
-const char *PyBlueprint_mesh_flatten_doc_str =
+static const char *PyBlueprint_mesh_flatten_doc_str =
 "flatten(mesh, options, output)\n"
 "\n"
 "Assumes mesh::verify() is True\n"
@@ -655,7 +655,7 @@ PyBlueprint_mesh_flatten(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc str
-const char *PyBlueprint_mesh_paint_adjset_doc_str =
+static const char *PyBlueprint_mesh_paint_adjset_doc_str =
 "paint_adjset(adjset_name, field_prefix, mesh)\n"
 "\n"
 "Assumes mesh::verify() is True\n"

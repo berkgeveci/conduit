@@ -31,7 +31,7 @@ using namespace conduit;
 // conduit::blueprint::about
 //---------------------------------------------------------------------------//
 // doc str
-const char *PyBlueprint_about_doc_str =
+static const char *PyBlueprint_about_doc_str =
 "about()\n"
 "\n"
 "Returns node with details about as built blueprint features.\n";
@@ -51,7 +51,7 @@ PyBlueprint_about()
 // conduit::blueprint::verify
 //---------------------------------------------------------------------------//
 // doc str
-const char *PyBlueprint_mesh_verify_doc_str =
+static const char *PyBlueprint_mesh_verify_doc_str =
 "verify(node, info, protocol)\n"
 "\n"
 "Returns True if passed node conforms to a blueprint protocol.\n"

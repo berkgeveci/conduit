@@ -33,7 +33,7 @@ using namespace conduit;
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mesh_examples_generate_doc_str =
+static const char *PyBlueprint_mesh_examples_generate_doc_str =
 "generate(example_name, dest)\n"
 "generate(example_name, dest, opts)\n"
 "\n"
@@ -116,7 +116,7 @@ PyBlueprint_mesh_examples_generate(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mesh_examples_generate_default_options_doc_str =
+static const char *PyBlueprint_mesh_examples_generate_default_options_doc_str =
 "generate(opts) # default options for all examples\n"
 "generate(opts,example_name) # default options for specific example\n"
 "\n"
@@ -184,7 +184,7 @@ PyBlueprint_mesh_examples_generate_default_options(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mesh_examples_basic_doc_str =
+static const char *PyBlueprint_mesh_examples_basic_doc_str =
 "braid(mesh_type, nx, ny, nz, dest)\n"
 "\n"
 "Creates a basic mesh blueprint example.\n"
@@ -274,7 +274,7 @@ PyBlueprint_mesh_examples_basic(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mesh_examples_braid_doc_str =
+static const char *PyBlueprint_mesh_examples_braid_doc_str =
 "braid(mesh_type, nx, ny, nz, dest)\n"
 "\n"
 "Creates a braid mesh blueprint example.\n"
@@ -368,7 +368,7 @@ PyBlueprint_mesh_examples_braid(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mesh_examples_julia_doc_str =
+static const char *PyBlueprint_mesh_examples_julia_doc_str =
 "julia(nx, ny, x_min, x_max, y_min, y_max, c_re, c_im, dest)\n"
 "\n"
 "Creates a julia set mesh blueprint example.\n"
@@ -459,7 +459,7 @@ PyBlueprint_mesh_examples_julia(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mesh_examples_spiral_doc_str =
+static const char *PyBlueprint_mesh_examples_spiral_doc_str =
 "spiral(ndoms, dest)\n"
 "\n"
 "Creates a multi-domain mesh blueprint spiral example.\n"
@@ -523,7 +523,7 @@ PyBlueprint_mesh_examples_spiral(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mesh_examples_julia_nestsets_simple_doc_str =
+static const char *PyBlueprint_mesh_examples_julia_nestsets_simple_doc_str =
 "julia_nestsets_simple(x_min, x_max, y_min, y_max, c_re, c_im, dest)\n"
 "\n"
 "Provides a basic AMR example mesh with two levels and "
@@ -607,7 +607,7 @@ PyBlueprint_mesh_examples_julia_nestsets_simple(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mesh_examples_julia_nestsets_complex_doc_str =
+static const char *PyBlueprint_mesh_examples_julia_nestsets_complex_doc_str =
 "julia_nestsets_complex(nx, ny, x_min, x_max, y_min, y_max, c_re, c_im, levels, dest)\n"
 "\n"
 "Provides a basic AMR example that refines the mesh using "
@@ -706,7 +706,7 @@ PyBlueprint_mesh_examples_julia_nestsets_complex(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mesh_examples_venn_doc_str =
+static const char *PyBlueprint_mesh_examples_venn_doc_str =
 "venn(matset_type, nx, ny, radius, dest)\n"
 "\n"
 "Provides a basic AMR example that refines the mesh using "
@@ -786,7 +786,7 @@ PyBlueprint_mesh_examples_venn(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mesh_examples_polytess_doc_str =
+static const char *PyBlueprint_mesh_examples_polytess_doc_str =
 "polytess(nlevels, nz, dest)\n"
 "\n"
 "Generates a mesh of a polygonal tessellation in the 2D plane comprised of "
@@ -856,7 +856,7 @@ PyBlueprint_mesh_examples_polytess(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mesh_examples_polychain_doc_str =
+static const char *PyBlueprint_mesh_examples_polychain_doc_str =
 "polychain(length, dest)\n"
 "\n"
 "Generates a chain of cubes and triangular prisms that extends diagonally.\n"
@@ -919,7 +919,7 @@ PyBlueprint_mesh_examples_polychain(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mesh_examples_polystar_doc_str =
+static const char *PyBlueprint_mesh_examples_polystar_doc_str =
 "polystar(dest)\n"
 "\n"
 "Generates a mesh with a polyhedral star pattern that demonstrates "
@@ -975,7 +975,7 @@ PyBlueprint_mesh_examples_polystar(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mesh_examples_strided_structured_doc_str =
+static const char *PyBlueprint_mesh_examples_strided_structured_doc_str =
 "strided_structured(desc,npts_x,npts_y,npts_z,dest)\n"
 "\n"
 "Generates a strided structured grid with an element field and a vertex "

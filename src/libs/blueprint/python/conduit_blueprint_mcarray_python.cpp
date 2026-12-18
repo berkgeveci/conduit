@@ -33,7 +33,7 @@ using namespace conduit;
 //---------------------------------------------------------------------------//
 
 // doc str
-const char *PyBlueprint_mcarray_verify_doc_str =
+static const char *PyBlueprint_mcarray_verify_doc_str =
 "verify(node, info, protocol)\n"
 "\n"
 "Returns True if passed node conforms to the mcarray blueprint.\n"
@@ -122,7 +122,7 @@ PyBlueprint_mcarray_verify(PyObject *, //self
 
 //----------------------------------------------------------------------------
 // doc str
-const char *PyBlueprint_mcarray_is_interleaved_doc_str =
+static const char *PyBlueprint_mcarray_is_interleaved_doc_str =
 "is_interleaved(node)\n"
 "\n"
 "Assumes mcarray::verify() is True\n"
@@ -179,7 +179,7 @@ PyBlueprint_mcarray_is_interleaved(PyObject *, //self
 //----------------------------------------------------------------------------
 //----------------------------------------------------------------------------
 // doc str
-const char *PyBlueprint_mcarray_to_contiguous_doc_str =
+static const char *PyBlueprint_mcarray_to_contiguous_doc_str =
 "to_contiguous(node, dest)\n"
 "\n"
 "Assumes mcarray::verify() is True\n"
@@ -252,7 +252,7 @@ PyBlueprint_mcarray_to_contiguous(PyObject *, //self
 
 //----------------------------------------------------------------------------
 // doc str
-const char *PyBlueprint_mcarray_to_interleaved_doc_str =
+static const char *PyBlueprint_mcarray_to_interleaved_doc_str =
 "to_interleaved(node, dest)\n"
 "\n"
 "Assumes mcarray::verify() is True\n"

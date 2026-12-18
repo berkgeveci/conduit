@@ -29,7 +29,7 @@ using namespace conduit;
 // conduit::utils::format
 //---------------------------------------------------------------------------//
 // doc str
-const char *PyConduit_utils_format_doc_str =
+static const char *PyConduit_utils_format_doc_str =
 "format(pattern (string), args (Node))\n"
 "format(pattern (string), maps (Node), map_index (integer))\n"
 "\n";

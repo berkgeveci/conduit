@@ -32,7 +32,7 @@ using namespace conduit;
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_table_verify_doc_str =
+static const char *PyBlueprint_table_verify_doc_str =
 "verify(node, info)\n"
 "\n"
 "Returns True if passed node conforms to the table blueprint.\n"

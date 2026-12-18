@@ -31,7 +31,7 @@ using namespace conduit;
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_table_examples_basic_doc_str =
+static const char *PyBlueprint_table_examples_basic_doc_str =
 "basic(nx, ny, nz, res)\n"
 "\n"
 "Creates a basic table blueprint example.\n"

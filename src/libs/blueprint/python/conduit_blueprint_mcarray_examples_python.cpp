@@ -34,7 +34,7 @@ using namespace conduit;
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mcarray_examples_xyz_doc_str =
+static const char *PyBlueprint_mcarray_examples_xyz_doc_str =
 "xyz(mcarray_type, npts, dest)\n"
 "\n"
 "Creates an xyz mcarray blueprint example.\n"

@@ -31,7 +31,7 @@ using namespace conduit;
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mpi_mesh_examples_braid_uniform_multi_domain_doc_str =
+static const char *PyBlueprint_mpi_mesh_examples_braid_uniform_multi_domain_doc_str =
 "braid_uniform_multi_domain(dest, comm)\n"
 "\n"
 "Generates a uniform grid per MPI task using blueprint::mesh::examples::braid.\n"
@@ -105,7 +105,7 @@ PyBlueprint_mpi_mesh_examples_braid_uniform_multi_domain(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc string
-const char *PyBlueprint_mpi_mesh_examples_spiral_round_robin_doc_str =
+static const char *PyBlueprint_mpi_mesh_examples_spiral_round_robin_doc_str =
 "spiral(ndoms, dest)\n"
 "\n"
 "Generates a multi-domain fibonacci estimation of a golden spiral.\n"

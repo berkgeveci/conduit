@@ -32,7 +32,7 @@ using namespace conduit;
 // conduit::blueprint::mpi::about
 //---------------------------------------------------------------------------//
 // doc str
-const char *PyBlueprint_MPI_about_doc_str =
+static const char *PyBlueprint_MPI_about_doc_str =
 "about()\n"
 "\n"
 "Returns node with details about as built blueprint features.\n";
@@ -52,7 +52,7 @@ PyBlueprint_MPI_about()
 // conduit::blueprint::mpi::verify
 //---------------------------------------------------------------------------//
 // doc str
-const char *PyBlueprint_MPI_mesh_verify_doc_str =
+static const char *PyBlueprint_MPI_mesh_verify_doc_str =
 "verify(node, info, protocol, comm)\n"
 "\n"
 "Returns True if passed node conforms to a blueprint protocol.\n"

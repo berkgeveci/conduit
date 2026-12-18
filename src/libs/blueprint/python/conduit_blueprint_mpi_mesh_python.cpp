@@ -32,7 +32,7 @@ using namespace conduit;
 // conduit::blueprint::mpi::mesh::verify
 //---------------------------------------------------------------------------//
 // doc str
-const char *PyBlueprint_MPI_mesh_verify_doc_str =
+static const char *PyBlueprint_MPI_mesh_verify_doc_str =
 "verify(node, info, protocol, comm)\n"
 "\n"
 "Returns True if passed node conforms to the mesh blueprint.\n"
@@ -127,7 +127,7 @@ PyBlueprint_MPI_mesh_verify(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc str
-const char *PyBlueprint_MPI_mesh_generate_index_doc_str =
+static const char *PyBlueprint_MPI_mesh_generate_index_doc_str =
 "generate_index(mesh, ref_path, dest, comm)\n"
 "\n"
 "Assumes mesh::verify() is True\n"
@@ -229,7 +229,7 @@ PyBlueprint_MPI_mesh_generate_index(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc str
-const char *PyBlueprint_MPI_mesh_partition_doc_str =
+static const char *PyBlueprint_MPI_mesh_partition_doc_str =
 "partition(mesh, options, output, comm)\n"
 "\n"
 "Assumes mesh::verify() is True\n"
@@ -340,7 +340,7 @@ PyBlueprint_MPI_mesh_partition(PyObject *, //self
 //---------------------------------------------------------------------------//
 
 // doc str
-const char *PyBlueprint_MPI_mesh_flatten_doc_str =
+static const char *PyBlueprint_MPI_mesh_flatten_doc_str =
 "flatten(mesh, options, output, comm)\n"
 "\n"
 "Assumes mesh::verify() is True\n"
