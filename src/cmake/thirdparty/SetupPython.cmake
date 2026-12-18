@@ -18,6 +18,13 @@ if(PYTHON_DIR AND NOT PYTHON_EXECUTABLE)
     endif()
 endif()
 
+# Built by scikit-build-core (the llnl-conduit wheel, packaging/): the
+# modules go to the root of the wheel, the libraries to the install prefix
+# below it.
+if(SKBUILD AND NOT PYTHON_MODULE_INSTALL_PREFIX)
+    set(PYTHON_MODULE_INSTALL_PREFIX "${SKBUILD_PLATLIB_DIR}")
+endif()
+
 # Use CMake-style paths (forward slashes): these paths are pasted into
 # generated CMake code (the pip install(CODE) below and ConduitConfig.cmake),
 # where backslashes are escape sequences, e.g. "\b" in "D:\bld\...".

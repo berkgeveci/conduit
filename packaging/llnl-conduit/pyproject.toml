@@ -1,0 +1,90 @@
+# The llnl-conduit wheel: Conduit's Python package (import conduit), built
+# with Python's stable ABI (one cp311-abi3 wheel per platform for Python 3.11
+# and later). Its extension modules link the libraries of the
+# llnl-conduit-libs wheel of the same version, found next to it in
+# site-packages (conduit_libs/lib); this wheel carries none of them.
+
+[build-system]
+requires = [
+    "scikit-build-core>=0.11",
+    # Conduit's build stages its pure-Python sources with
+    # "pip install --no-build-isolation", and compiles against numpy's C API
+    "numpy>=2",
+    "setuptools>=68",
+    "wheel",
+    "pip",
+]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "llnl-conduit"
+dynamic = ["version", "dependencies"]
+description = "Conduit: simplified data exchange for HPC simulations (Python package)"
+readme = "../README.md"
+license = "BSD-3-Clause"
+requires-python = ">=3.11"
+authors = [{ name = "Lawrence Livermore National Security, LLC" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: C++",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+]
+
+[project.urls]
+Homepage = "https://github.com/LLNL/conduit"
+Documentation = "https://llnl-conduit.readthedocs.io"
+
+[tool.scikit-build]
+cmake.source-dir = "../../src"
+cmake.build-type = "Release"
+wheel.py-api = "cp311"
+# The libraries install to the same place as in llnl-conduit-libs, so that
+# the modules' RPATHs point there ($ORIGIN/../conduit_libs/lib), and are
+# left out: llnl-conduit-libs provides them. So is the dist-info that
+# Conduit's build leaves when it stages the pure-Python sources with pip.
+wheel.install-dir = "conduit_libs"
+wheel.exclude = ["conduit_libs/**", "conduit-*.dist-info/**"]
+
+[tool.scikit-build.metadata.version]
+provider = "scikit_build_core.metadata.regex"
+input = "../../src/CMakeLists.txt"
+regex = 'project\(conduit VERSION "(?P<value>[^"]+)"\)'
+
+[tool.scikit-build.metadata.dependencies]
+provider = "scikit_build_core.metadata.template"
+result = ["llnl-conduit-libs=={project[version]}", "numpy"]
+
+[tool.scikit-build.cmake.define]
+BUILD_SHARED_LIBS = "ON"
+ENABLE_RELOCATABLE_INSTALL = "ON"
+ENABLE_PYTHON = "ON"
+CONDUIT_PYTHON_USE_LIMITED_API = "ON"
+ENABLE_MPI = "OFF"
+ENABLE_FORTRAN = "OFF"
+ENABLE_OPENMP = "OFF"
+ENABLE_TESTS = "OFF"
+ENABLE_EXAMPLES = "OFF"
+ENABLE_UTILS = "OFF"
+ENABLE_DOCS = "OFF"
+
+[tool.cibuildwheel]
+# one abi3 build per platform
+build = "cp311-*"
+skip = "*-musllinux_*"
+manylinux-x86_64-image = "manylinux_2_28"
+manylinux-aarch64-image = "manylinux_2_28"
+# the test installs this wheel with its llnl-conduit-libs dependency, which
+# the workflow builds first (PIP_FIND_LINKS / UV_FIND_LINKS)
+test-command = "python {package}/../tests/test_conduit.py"
+build-verbosity = 1
+
+[tool.cibuildwheel.linux]
+# libconduit* come from llnl-conduit-libs: auditwheel must not graft them
+repair-wheel-command = "auditwheel repair --exclude libconduit.so --exclude libconduit_relay.so --exclude libconduit_blueprint.so -w {dest_dir} {wheel}"
+
+[tool.cibuildwheel.macos]
+repair-wheel-command = "delocate-wheel --require-archs {delocate_archs} --exclude libconduit -w {dest_dir} -v {wheel}"
+
+[tool.cibuildwheel.macos.environment]
+MACOSX_DEPLOYMENT_TARGET = "11.0"

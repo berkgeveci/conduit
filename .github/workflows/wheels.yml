@@ -1,0 +1,68 @@
+# Builds the llnl-conduit-libs and llnl-conduit wheels (packaging/README.md)
+# with cibuildwheel, tests them, and keeps them as artifacts.
+name: wheels
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [python-wheels]
+    paths: ["packaging/**", "src/**", ".github/workflows/wheels.yml"]
+
+jobs:
+  wheels:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # the libraries first: llnl-conduit's tests install them
+      - name: llnl-conduit-libs
+        uses: pypa/cibuildwheel@v4.4.0
+        with:
+          package-dir: packaging/llnl-conduit-libs
+          output-dir: wheelhouse
+
+      - name: llnl-conduit
+        uses: pypa/cibuildwheel@v4.4.0
+        with:
+          package-dir: packaging/llnl-conduit
+          output-dir: wheelhouse
+        env:
+          # where the tests find llnl-conduit-libs (the project is /project
+          # inside the Linux containers); this replaces the pyproject's
+          # environment, so the macOS deployment target is repeated here
+          CIBW_ENVIRONMENT_LINUX: PIP_FIND_LINKS=/project/wheelhouse UV_FIND_LINKS=/project/wheelhouse
+          CIBW_ENVIRONMENT_MACOS: >-
+            PIP_FIND_LINKS=${{ github.workspace }}/wheelhouse
+            UV_FIND_LINKS=${{ github.workspace }}/wheelhouse
+            MACOSX_DEPLOYMENT_TARGET=11.0
+
+      # as a user would: install from the wheels, then use them from Python
+      # and from C++ (find_package(Conduit) on the libraries wheel)
+      - name: downstream
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --find-links wheelhouse llnl-conduit
+          cd "$RUNNER_TEMP"
+          venv/bin/python "$GITHUB_WORKSPACE/packaging/tests/check_libs.py"
+          venv/bin/python "$GITHUB_WORKSPACE/packaging/tests/test_conduit.py"
+          cmake -S "$GITHUB_WORKSPACE/packaging/tests/consumer" -B consumer \
+                -DConduit_DIR="$(venv/bin/python -m conduit_libs --cmake-dir)"
+          cmake --build consumer
+          ./consumer/consumer
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
