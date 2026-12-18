@@ -86,7 +86,10 @@ build-verbosity = 1
 repair-wheel-command = "auditwheel repair --exclude libconduit.so --exclude libconduit_relay.so --exclude libconduit_blueprint.so -w {dest_dir} {wheel}"
 
 [tool.cibuildwheel.macos]
-repair-wheel-command = "delocate-wheel --require-archs {delocate_archs} --exclude libconduit -w {dest_dir} -v {wheel}"
+# libconduit* come from llnl-conduit-libs: delocate must neither copy them
+# nor fail to find them, and must keep the modules' RPATHs to
+# ../conduit_libs/lib (it removes relative RPATHs by default)
+repair-wheel-command = "delocate-wheel --require-archs {delocate_archs} --exclude libconduit --ignore-missing-dependencies --no-sanitize-rpaths -w {dest_dir} -v {wheel}"
 
 [tool.cibuildwheel.macos.environment]
 MACOSX_DEPLOYMENT_TARGET = "11.0"

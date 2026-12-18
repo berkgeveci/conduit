@@ -1,5 +1,8 @@
-# Builds the llnl-conduit-libs and llnl-conduit wheels (packaging/README.md)
-# with cibuildwheel, tests them, and keeps them as artifacts.
+# Builds the Linux llnl-conduit-libs and llnl-conduit wheels
+# (packaging/README.md) with cibuildwheel, tests them, and keeps them as
+# artifacts; run by hand, publishes them with the macOS wheels attached to a
+# GitHub release (built with packaging/build_macos.sh: GitHub's macOS arm64
+# runners are often unavailable).
 name: wheels
 
 on:
@@ -14,6 +17,10 @@ on:
         type: choice
         options: [none, testpypi, pypi]
         default: none
+      macos-release:
+        description: "Tag of a release of this repository whose .whl assets (the macOS wheels) are published too"
+        type: string
+        default: ""
   push:
     branches: [python-wheels]
     paths: ["packaging/**", "src/**", ".github/workflows/wheels.yml"]
@@ -25,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest]
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -63,13 +70,8 @@ jobs:
           output-dir: wheelhouse
         env:
           # where the tests find llnl-conduit-libs (the project is /project
-          # inside the Linux containers); this replaces the pyproject's
-          # environment, so the macOS deployment target is repeated here
+          # inside the Linux containers)
           CIBW_ENVIRONMENT_LINUX: PIP_FIND_LINKS=/project/wheelhouse UV_FIND_LINKS=/project/wheelhouse
-          CIBW_ENVIRONMENT_MACOS: >-
-            PIP_FIND_LINKS=${{ github.workspace }}/wheelhouse
-            UV_FIND_LINKS=${{ github.workspace }}/wheelhouse
-            MACOSX_DEPLOYMENT_TARGET=11.0
 
       # as a user would: install from the wheels, then use them from Python
       # and from C++ (find_package(Conduit) on the libraries wheel)
@@ -77,7 +79,7 @@ jobs:
         shell: bash
         run: |
           python -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --find-links wheelhouse llnl-conduit
+          "$RUNNER_TEMP/venv/bin/pip" install --pre --find-links wheelhouse llnl-conduit
           cd "$RUNNER_TEMP"
           venv/bin/python "$GITHUB_WORKSPACE/packaging/tests/check_libs.py"
           venv/bin/python "$GITHUB_WORKSPACE/packaging/tests/test_conduit.py"
@@ -100,6 +102,7 @@ jobs:
     environment: ${{ inputs.publish }}
     permissions:
       id-token: write
+      contents: read
     steps:
       - name: only pre-releases on PyPI
         if: inputs.publish == 'pypi' && inputs.version-suffix == ''
@@ -113,7 +116,27 @@ jobs:
           merge-multiple: true
           path: dist
 
-      - run: ls -l dist
+      - name: macOS wheels
+        if: inputs.macos-release != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.macos-release }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.whl' --dir dist
+
+      # every wheel of one version, that of this run
+      - name: check versions
+        env:
+          SUFFIX: ${{ inputs.version-suffix }}
+        run: |
+          ls -l dist
+          base=$(sed -nE 's/^project\(conduit VERSION "([^"]+)"\)/\1/p' <(curl -fsSL \
+              "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/src/CMakeLists.txt"))
+          want="$base$SUFFIX"
+          for w in dist/*.whl; do
+            v=$(basename "$w" | cut -d- -f2)
+            [ "$v" = "$want" ] || { echo "$w: version $v, expected $want"; exit 1; }
+          done
+          echo "all $(ls dist/*.whl | wc -l) wheels are $want"
 
       - name: TestPyPI
         if: inputs.publish == 'testpypi'

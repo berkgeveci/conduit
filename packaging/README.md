@@ -36,15 +36,26 @@ pip wheel --no-deps packaging/llnl-conduit-libs -w dist
 pip wheel --no-deps packaging/llnl-conduit -w dist
 ```
 
-Release wheels come from [cibuildwheel](https://cibuildwheel.pypa.io) in
-`.github/workflows/wheels.yml` (Linux `manylinux_2_28` x86_64 and aarch64,
-macOS arm64, `macos-latest`): `llnl-conduit-libs` first, then `llnl-conduit`, whose tests
-install the libraries wheel just built. On Linux, `auditwheel` repairs
-`llnl-conduit` with Conduit's libraries excluded; on macOS, `delocate` does.
+The Linux wheels come from [cibuildwheel](https://cibuildwheel.pypa.io) in
+`.github/workflows/wheels.yml` (`manylinux_2_28` x86_64 and aarch64):
+`llnl-conduit-libs` first, then `llnl-conduit`, whose tests install the
+libraries wheel just built; `auditwheel` repairs `llnl-conduit` with
+Conduit's libraries excluded. The macOS wheels are built on a Mac with
+`build_macos.sh OUTDIR [VERSION_SUFFIX]`, which does what cibuildwheel would
+(GitHub's macOS arm64 runners are often unavailable): builds for macOS 11.0
+and later, repairs with `delocate` (Conduit's libraries excluded, the
+modules' RPATHs kept), audits the abi3 wheel and tests both wheels in fresh
+venvs and from C++.
+
+The third-party code compiled into Conduit's libraries (libyaml, libb64,
+civetweb) is built with hidden visibility, so the wheels export none of its
+symbols and cannot clash with another copy of it in the same process;
+`tests/check_libs.py` checks this.
 
 ## Tests
 
-* `tests/check_libs.py`: the libraries wheel's layout.
+* `tests/check_libs.py`: the libraries wheel's layout, and no third-party
+  symbols exported.
 * `tests/test_conduit.py`: the Python package, its modules linking the
   libraries wheel; a Blueprint mesh through Relay.
 * `tests/consumer/`: a C++ program built against the libraries wheel.
@@ -61,9 +72,22 @@ hand (Actions, "wheels", "Run workflow"):
   version twice, so prototypes are published as pre-releases and leave the
   release numbers free; `pip install` ignores pre-releases unless given
   `--pre` or the exact version.
-* `publish`: `testpypi` or `pypi`. The publish job runs only after the wheels
-  of every platform passed their tests, in the GitHub environment of that
-  name, and refuses PyPI without a `version-suffix`.
+* `publish`: `testpypi` or `pypi`. The publish job runs only after the Linux
+  wheels passed their tests, in the GitHub environment of that name, and
+  refuses PyPI without a `version-suffix`.
+* `macos-release`: the tag of a release of this repository whose `.whl`
+  assets, the macOS wheels, are published with the Linux ones. Every wheel
+  must have the run's version.
+
+To publish, for example `0.9.10.dev1` to TestPyPI:
+
+```bash
+packaging/build_macos.sh /tmp/conduit-macos .dev1
+gh release create wheels-0.9.10.dev1 --prerelease --title "Conduit wheels 0.9.10.dev1" \
+    /tmp/conduit-macos/wheelhouse/*.whl
+gh workflow run wheels.yml --ref python-wheels -f version-suffix=.dev1 \
+    -f publish=testpypi -f macos-release=wheels-0.9.10.dev1
+```
 
 Each index needs, for each of the two projects, a trusted publisher (a
 "pending publisher" before the first upload) for this repository, workflow
