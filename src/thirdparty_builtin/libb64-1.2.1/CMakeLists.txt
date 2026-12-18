@@ -30,3 +30,12 @@ add_compiled_library(NAME conduit_b64
                      HEADERS ${libb64_headers}
                      FOLDER thirdparty_builtin)
 
+# libb64 is compiled into Conduit's own libraries: keep its symbols out of
+# their exported symbol tables (gcc/clang), so that they cannot clash with
+# another copy of libb64 in the same process. Nothing outside the library it
+# is compiled into uses them. (Windows DLLs export only what is marked.)
+set_target_properties(conduit_b64 PROPERTIES
+                      C_VISIBILITY_PRESET hidden
+                      CXX_VISIBILITY_PRESET hidden
+                      VISIBILITY_INLINES_HIDDEN ON)
+

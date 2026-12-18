@@ -44,6 +44,20 @@ add_compiled_library(NAME   conduit_civetweb
                      SOURCES ${civetweb_sources}
                      FOLDER thirdparty_builtin)
 
+# civetweb is compiled into Conduit's own libraries: keep its symbols out of
+# their exported symbol tables (gcc/clang), so that they cannot clash with
+# another copy of civetweb in the same process. Nothing outside the library it
+# is compiled into uses them. (Windows DLLs export only what is marked.)
+set_target_properties(conduit_civetweb PROPERTIES
+                      C_VISIBILITY_PRESET hidden
+                      CXX_VISIBILITY_PRESET hidden
+                      VISIBILITY_INLINES_HIDDEN ON)
+# civetweb.h marks its API visibility("default") with gcc/clang, which
+# overrides the preset: define CIVETWEB_API empty, as it already is on
+# Windows unless CIVETWEB_DLL_EXPORTS is set. (conduit_relay, which includes
+# the civetweb headers, does the same.)
+target_compile_definitions(conduit_civetweb PRIVATE "CIVETWEB_API=")
+
 #  avoid unknown pragma warnings when compiling civetweb with clang
 if("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang")
     target_compile_options(conduit_civetweb

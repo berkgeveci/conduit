@@ -37,6 +37,15 @@ add_compiled_library(NAME conduit_libyaml
                      HEADERS ${libyaml_headers}
                      FOLDER thirdparty_builtin)
 
+# libyaml is compiled into Conduit's own libraries: keep its symbols out of
+# their exported symbol tables (gcc/clang), so that they cannot clash with
+# another copy of libyaml in the same process. Nothing outside the library it
+# is compiled into uses them. (Windows DLLs export only what is marked.)
+set_target_properties(conduit_libyaml PROPERTIES
+                      C_VISIBILITY_PRESET hidden
+                      CXX_VISIBILITY_PRESET hidden
+                      VISIBILITY_INLINES_HIDDEN ON)
+
 # use cxx linker to avoid msvc static build issues
 set_target_properties(conduit_libyaml PROPERTIES LINKER_LANGUAGE CXX)
 

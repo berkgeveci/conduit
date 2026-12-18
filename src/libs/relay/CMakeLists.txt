@@ -227,6 +227,9 @@ target_include_directories(conduit_relay
 # add civetweb if web server support is enabled
 if(ENABLE_RELAY_WEBSERVER)
     target_sources(conduit_relay PRIVATE $<TARGET_OBJECTS:conduit_civetweb>)
+    # civetweb's symbols stay inside conduit_relay
+    # (thirdparty_builtin/civetweb-*/CMakeLists.txt)
+    target_compile_definitions(conduit_relay PRIVATE "CIVETWEB_API=")
 endif()
 
 
