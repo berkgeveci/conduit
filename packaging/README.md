@@ -90,7 +90,16 @@ gh workflow run wheels.yml --ref python-wheels -f version-suffix=.dev1 \
 ```
 
 Each index needs, for each of the two projects, a trusted publisher (a
-"pending publisher" before the first upload) for this repository, workflow
-`wheels.yml` and the environment `testpypi` or `pypi`. Ownership of the
+"pending publisher" before the first upload) for this repository and
+workflow `wheels.yml`, each with its own GitHub environment, since PyPI
+takes only one pending publisher per repository, workflow and environment:
+
+| project | TestPyPI | PyPI |
+|---|---|---|
+| `llnl-conduit-libs` | `testpypi-libs` | `pypi-libs` |
+| `llnl-conduit` | `testpypi` | `pypi` |
+
+The workflow publishes `llnl-conduit-libs` first, then `llnl-conduit`, each
+from its own job in its project's environment. Ownership of the
 projects can later move to other maintainers or an organization from the
 projects' settings on PyPI, and the trusted publishers with it.

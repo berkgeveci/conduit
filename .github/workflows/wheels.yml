@@ -93,17 +93,19 @@ jobs:
           name: wheels-${{ matrix.os }}
           path: wheelhouse/*.whl
 
-  publish:
+  # One job per project: PyPI takes one pending trusted publisher per
+  # repository, workflow and environment, so each project has its own
+  # environment, "<index>-libs" for llnl-conduit-libs and "<index>" for
+  # llnl-conduit. The libraries go first: llnl-conduit requires them.
+  publish-libs:
     needs: wheels
     if: github.event_name == 'workflow_dispatch' && inputs.publish != 'none'
     runs-on: ubuntu-24.04
-    # GitHub environments named "testpypi" and "pypi", matched by the trusted
-    # publishers registered for llnl-conduit and llnl-conduit-libs
-    environment: ${{ inputs.publish }}
+    environment: ${{ inputs.publish }}-libs
     permissions:
       id-token: write
       contents: read
-    steps:
+    steps: &publish_steps
       - name: only pre-releases on PyPI
         if: inputs.publish == 'pypi' && inputs.version-suffix == ''
         run: |
@@ -123,20 +125,27 @@ jobs:
           TAG: ${{ inputs.macos-release }}
         run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.whl' --dir dist
 
-      # every wheel of one version, that of this run
-      - name: check versions
+      # every wheel of one version, that of this run; then this job's project only
+      - name: check versions, select the project
         env:
           SUFFIX: ${{ inputs.version-suffix }}
+          JOB: ${{ github.job }}
         run: |
-          ls -l dist
-          base=$(sed -nE 's/^project\(conduit VERSION "([^"]+)"\)/\1/p' <(curl -fsSL \
-              "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/src/CMakeLists.txt"))
+          base=$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/src/CMakeLists.txt" \
+                 | sed -nE 's/^project\(conduit VERSION "([^"]+)"\)/\1/p')
           want="$base$SUFFIX"
           for w in dist/*.whl; do
             v=$(basename "$w" | cut -d- -f2)
             [ "$v" = "$want" ] || { echo "$w: version $v, expected $want"; exit 1; }
           done
-          echo "all $(ls dist/*.whl | wc -l) wheels are $want"
+          if [ "$JOB" = publish-libs ]; then
+            find dist -name '*.whl' ! -name 'llnl_conduit_libs-*' -delete
+          else
+            find dist -name 'llnl_conduit_libs-*' -delete
+          fi
+          ls -l dist
+          [ -n "$(ls dist/*.whl 2>/dev/null)" ] || { echo "no wheels for $JOB"; exit 1; }
+          echo "publishing $(ls dist/*.whl | wc -l) wheels of $want"
 
       - name: TestPyPI
         if: inputs.publish == 'testpypi'
@@ -147,3 +156,13 @@ jobs:
       - name: PyPI
         if: inputs.publish == 'pypi'
         uses: pypa/gh-action-pypi-publish@release/v1
+
+  publish:
+    needs: [wheels, publish-libs]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish != 'none'
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.publish }}
+    permissions:
+      id-token: write
+      contents: read
+    steps: *publish_steps
